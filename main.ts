@@ -19,12 +19,15 @@ mkdirSync(outDir, { recursive: true });
 cpSync(gameDir, join(outDir, 'game'), { recursive: true });
 cpSync(shotsDir, join(outDir, 'screenshots'), { recursive: true });
 
-const dossier = buildDossier(gameDir, shotsDir);
-const bytes =
-  typeof dossier === 'string'
-    ? dossier
-    : dossier instanceof Uint8Array
-      ? dossier
-      : JSON.stringify(dossier);
-writeFileSync(join(outDir, 'dossier.json'), bytes);
+// The scorer's own caps (reference/gate.json), as in the kit starter:
+// buildDossier reads game/ and screenshots/ under the output directory
+// and returns the bytes to write to dossier.json beside them.
+const caps = {
+  text_max_bytes: 163840,
+  screenshots: { max: 4, max_bytes: 262144 },
+  game_max_files: 993,
+  game_max_bytes: 50331648,
+  game_path_max_bytes: 1000,
+};
+writeFileSync(join(outDir, 'dossier.json'), buildDossier(outDir, caps));
 console.log('Lanterndeep handed in: game/, screenshots/, dossier.json -> ' + outDir);
